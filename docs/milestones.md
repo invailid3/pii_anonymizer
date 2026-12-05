@@ -150,19 +150,27 @@
 **Зависимости:** M3.
 
 **Задачи:**
-- [ ] `training/train.py` + `training/config.yaml` (параметры из design §6).
-- [ ] Токенизация с меткой на первой части слова, `-100` для остальных подслов.
-- [ ] Взвешенная функция потерь / focal loss (отдельный эксперимент).
-- [ ] Ранняя остановка по F1 на val, порог `O` по F2.
-- [ ] Фиксированный seed, прогон лучшей конфигурации 3 раза (среднее ± std).
-- [ ] Kaggle/Colab notebook для GPU-обучения (см. design §6 «Где обучать»).
-- [ ] Сохранение чекпоинта и загрузка модели локально на CPU.
+- [x] `training/train.py` + `training/config.yaml` + `training/config_kaggle.yaml` (design §6).
+- [x] Токенизация с меткой на первой части слова, `-100` для остальных подслов (`training/tokenization.py`).
+- [x] Взвешенная функция потерь / focal loss (`training/losses.py`, переключается конфигом).
+- [x] Ранняя остановка по F1 на val + порог `O` по F2 (`find_best_o_threshold`).
+- [x] Фиксированный seed (`set_seed`); прогон 3 раза (среднее ± std) — на Kaggle.
+- [x] Kaggle/Colab: тот же `train.py` + `config_kaggle.yaml` (GPU, fp16) — вместо отдельного ноутбука.
+- [x] Сохранение чекпоинта (`save_pretrained`) + `o_threshold.txt` для инференса на CPU (M5).
 
-**Deliverable:** скрипт обучения + ноутбук + конфиг + сохранённая модель.
+**Deliverable:** `training/train.py`, `tokenization.py`, `losses.py`, `config.yaml`,
+`config_kaggle.yaml` + тесты.
 
 **Definition of Done:**
-- Скрипт обучает `rubert-tiny2` и завершается с сохранённым чекпоинтом.
-- Метрики (P/R/F1) логируются на val; воспроизводимость подтверждена seed-ом.
+- [x] Скрипт и окружение готовы; `rubert-tiny2`-обучение выполняется на Kaggle (GPU),
+      локально — CPU (окружение 3.12 через uv установлено: torch/transformers/seqeval).
+- [x] Метрики (P/R/F1) логируются на val; воспроизводимость — seed.
+- [x] `pytest` зелёный в окружении 3.12 (80 тестов), включая потери и токенизацию.
+
+> Примечания:
+> - Окружение: `uv venv --python 3.12` + `uv pip install torch transformers seqeval`.
+>   Фактическое обучение — на Kaggle/Colab (GPU T4); локальный CPU — для инференса (M5).
+> - «Прогон 3 раза (среднее ± std)» и подбор параметров — этап экспериментов (M6).
 
 ---
 

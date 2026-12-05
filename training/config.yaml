@@ -1,3 +1,25 @@
-# Параметры обучения модели (заполняется в вехе M4). См. docs/design.md §6.
+# Параметры обучения модели NER (design §6). Локальный запуск на CPU.
 model_name: cointegrated/rubert-tiny2
 max_length: 256
+batch_size: 16
+learning_rate: 5e-5
+num_epochs: 6
+weight_decay: 0.01
+warmup_ratio: 0.1
+fp16: false
+seed: 42
+early_stopping_patience: 2
+gradient_accumulation_steps: 1
+
+# Функция потерь: plain | weighted | focal.
+loss:
+  type: weighted
+  focal_gamma: 2.0
+  focal_alpha: null
+
+data:
+  train: data/processed/train.jsonl
+  val: data/processed/val.jsonl
+  test: data/processed/test.jsonl
+
+output_dir: models/rubert-tiny2

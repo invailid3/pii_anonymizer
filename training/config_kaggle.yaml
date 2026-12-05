@@ -1,0 +1,23 @@
+# Параметры обучения на GPU (Kaggle/Colab), design §6 (rubert-tiny2, batch 32).
+model_name: cointegrated/rubert-tiny2
+max_length: 256
+batch_size: 32
+learning_rate: 5e-5
+num_epochs: 8
+weight_decay: 0.01
+warmup_ratio: 0.1
+fp16: true
+seed: 42
+early_stopping_patience: 3
+
+loss:
+  type: weighted
+  focal_gamma: 2.0
+  focal_alpha: null
+
+data:
+  train: data/processed/train.jsonl
+  val: data/processed/val.jsonl
+  test: data/processed/test.jsonl
+
+output_dir: /kaggle/working/rubert-tiny2
