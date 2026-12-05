@@ -34,6 +34,7 @@ def _example(template, rng: random.Random) -> dict:
     tokens, labels = bio_annotate(text, spans)
     return {
         "id": template.id,
+        "source": "synthetic",
         "genre": template.genre,
         "style": template.style,
         "text": text,
@@ -45,22 +46,26 @@ def _example(template, rng: random.Random) -> dict:
     }
 
 
+def generate_from_templates(templates: list, n: int, seed: int) -> list[dict]:
+    """Сгенерировать ``n`` примеров из заданного списка шаблонов."""
+    rng = random.Random(seed)
+    examples: list[dict] = []
+    for _ in range(n):
+        template = rng.choice(templates)
+        examples.append(_example(template, rng))
+    return examples
+
+
 def generate_dataset(
     n: int = 1000,
     seed: int = 42,
     with_negatives: bool = True,
 ) -> list[dict]:
     """Сгенерировать ``n`` примеров (с отрицательными примерами по умолчанию)."""
-    rng = random.Random(seed)
     pool = list(TEMPLATES)
     if with_negatives:
         pool = pool + list(NEGATIVE_TEMPLATES)
-
-    examples: list[dict] = []
-    for _ in range(n):
-        template = rng.choice(pool)
-        examples.append(_example(template, rng))
-    return examples
+    return generate_from_templates(pool, n, seed)
 
 
 def to_jsonl(examples: list[dict], path: str | Path) -> Path:
@@ -73,4 +78,4 @@ def to_jsonl(examples: list[dict], path: str | Path) -> Path:
     return path
 
 
-__all__ = ["bio_annotate", "generate_dataset", "to_jsonl"]
+__all__ = ["bio_annotate", "generate_dataset", "generate_from_templates", "to_jsonl"]

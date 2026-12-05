@@ -111,6 +111,42 @@ def generate(output_path: pathlib.Path | None, count: int, seed: int, no_negativ
     click.echo(f"Сохранено в: {out}")
 
 
+@main.command("build-dataset")
+@click.option(
+    "--nerel-dir",
+    default="data/raw/NEREL-master/NEREL-v1.0",
+    show_default=True,
+    help="Каталог NEREL (с подкаталогами train/dev/test).",
+)
+@click.option("--output-dir", default="data/processed", show_default=True, help="Каталог для выходных JSONL.")
+@click.option("--synth-train", default=5000, show_default=True, help="Синтетических примеров в train.")
+@click.option("--synth-val", default=500, show_default=True, help="Синтетических примеров в val.")
+@click.option("--synth-test", default=500, show_default=True, help="Синтетических примеров в test.")
+@click.option("--seed", default=42, show_default=True, help="Seed для воспроизводимости.")
+def build_dataset(
+    nerel_dir: str,
+    output_dir: str,
+    synth_train: int,
+    synth_val: int,
+    synth_test: int,
+    seed: int,
+) -> None:
+    """Собрать набор данных (NEREL + синтетика) в train/val/test."""
+    import json
+
+    from training.dataset import build_dataset as _build_dataset
+
+    stats = _build_dataset(
+        nerel_dir=nerel_dir,
+        output_dir=output_dir,
+        synth_train=synth_train,
+        synth_val=synth_val,
+        synth_test=synth_test,
+        seed=seed,
+    )
+    click.echo(json.dumps(stats, ensure_ascii=False, indent=2))
+
+
 @main.command()
 def evaluate() -> None:
     """Оценить качество системы на тестовом наборе."""

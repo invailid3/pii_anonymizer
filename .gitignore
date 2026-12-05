@@ -19,6 +19,7 @@ htmlcov/
 data/raw/*
 data/synthetic/*
 data/gold_test/*
+data/processed/*
 !data/**/.gitkeep
 
 # Модели и артефакты

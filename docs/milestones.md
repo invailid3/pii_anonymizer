@@ -120,19 +120,26 @@
 **Зависимости:** M1, M2.
 
 **Задачи:**
-- [ ] Конвертация NEREL в схему `PER/ADDR/ORG/DATE` (design §5.1).
-- [ ] (Опционально) Collection5, FactRuEval-2016.
-- [ ] Слияние источников в единый `datasets.Dataset`.
-- [ ] Разбиение train/val/synthetic-test **по шаблонам** (design §5.5), а не по примерам.
-- [ ] Скрипт сборки `data/` + документация формата.
-- [ ] Заготовка gold-теста (200–300 текстов, Label Studio) — каркас загрузчика,
-      сама разметка — отдельная ручная работа.
+- [x] Конвертация NEREL в схему `PER/ADDR/ORG/DATE` (design §5.1): `training/nerel.py`
+      (BRAT-парсер, маппинг типов, сглаживание вложенных сущностей).
+- [ ] (Опционально) Collection5, FactRuEval-2016 — пропущено (опционально).
+- [x] Слияние источников в единый набор (JSONL, совместимый с HuggingFace `datasets`).
+- [x] Разбиение train/val/synthetic-test **по шаблонам**, а не по примерам.
+- [x] Скрипт сборки `data/` + CLI `build-dataset` + документация формата.
+- [x] Заготовка gold-теста: загрузчик Label Studio (`load_gold_test`); разметка — ручная работа.
 
-**Deliverable:** `training/dataset.py` / `data/` — скрипты сборки и загрузки набора.
+**Deliverable:** `training/nerel.py`, `training/dataset.py` + CLI-команда `build-dataset`.
 
 **Definition of Done:**
-- Запуск сборки порождает train/val/test без пересечения шаблонов.
-- Статистика набора (кол-во сущностей по типам) выводится и сверяется с ожиданиями.
+- [x] `pii-anonymizer build-dataset` порождает train/val/test без пересечения шаблонов.
+- [x] Статистика по типам выводится и сверяется: NEREL даёт `PER/ADDR/ORG/DATE`,
+      синтетика — `CARD/EMAIL/PHONE/SNILS/INN/ACCOUNT/PASSPORT`.
+- [x] `pytest` зелёный (73 теста).
+
+> Примечания:
+> - NEREL v1.0: 933 документа (train 746 / dev 94 / test 93). Вложенные сущности
+>   сглаживаются в плоскую BIO (предпочитается более длинный фрагмент).
+> - Итоговый пример: `{id, source, genre, text, tokens, ner_tags, spans}`.
 
 ---
 
