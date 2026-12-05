@@ -1,0 +1,23 @@
+# Смоук-тест обучения (проверка пайплайна, не для реального обучения).
+model_name: cointegrated/rubert-tiny2
+max_length: 128
+batch_size: 8
+learning_rate: 5.0e-5
+num_epochs: 1
+weight_decay: 0.01
+warmup_ratio: 0.1
+fp16: false
+seed: 42
+early_stopping_patience: 2
+
+loss:
+  type: weighted
+  focal_gamma: 2.0
+  focal_alpha: null
+
+data:
+  train: data/processed/train.jsonl
+  val: data/processed/val.jsonl
+  test: data/processed/test.jsonl
+
+output_dir: models/smoke

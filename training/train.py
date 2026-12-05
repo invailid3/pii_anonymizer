@@ -100,7 +100,7 @@ def collate_fn(batch: list[dict], tokenizer) -> dict:
 def evaluate(model, loader, device, id2label: dict[int, str]) -> dict:
     """Оценить P/R/F1 на уровне сущностей (``seqeval``)."""
     import torch
-    from seqeval.metrics import precision_recall_fscore_support
+    from seqeval.metrics import f1_score, precision_score, recall_score
 
     model.eval()
     true_all: list[list[str]] = []
@@ -114,9 +114,18 @@ def evaluate(model, loader, device, id2label: dict[int, str]) -> dict:
             preds = logits.argmax(dim=-1).cpu().numpy()
             labels = batch["labels"].cpu().numpy()
             for p, l in zip(preds, labels):
-                true_all.append([id2label[i] for i in l if i != -100])
-                pred_all.append([id2label[i] for i in p if i != -100])
-    p, r, f1, _ = precision_recall_fscore_support(true_all, pred_all, average="micro", zero_division=0)
+                true_seq = []
+                pred_seq = []
+                for pi, li in zip(p, l):
+                    if li == -100:
+                        continue
+                    true_seq.append(id2label[li])
+                    pred_seq.append(id2label[pi])
+                true_all.append(true_seq)
+                pred_all.append(pred_seq)
+    p = precision_score(true_all, pred_all, average="micro", zero_division=0)
+    r = recall_score(true_all, pred_all, average="micro", zero_division=0)
+    f1 = f1_score(true_all, pred_all, average="micro", zero_division=0)
     return {"precision": float(p), "recall": float(r), "f1": float(f1)}
 
 
@@ -165,12 +174,15 @@ def find_best_o_threshold(model, loader, device, label2id: dict[str, int], id2la
     return best_thr, best_f2
 
 
-def train(cfg: dict) -> None:
-    """Основной цикл обучения с ранней остановкой по F1 на val."""
+def train(cfg: dict, max_steps: int | None = None) -> None:
+    """Основной цикл обучения с ранней остановкой по F1 на val.
+
+    ``max_steps`` ограничивает число шагов на эпоху (для смоук-теста).
+    """
     import torch
+    from torch.optim import AdamW
     from torch.utils.data import DataLoader
     from transformers import (
-        AdamW,
         AutoModelForTokenClassification,
         AutoTokenizer,
         get_linear_schedule_with_warmup,
@@ -233,7 +245,7 @@ def train(cfg: dict) -> None:
                 "weight_decay": 0.0,
             },
         ],
-        lr=cfg["learning_rate"],
+        lr=float(cfg["learning_rate"]),
     )
     total_steps = len(train_loader) * cfg.get("num_epochs", 5)
     warmup = int(total_steps * cfg.get("warmup_ratio", 0.1))
@@ -257,6 +269,8 @@ def train(cfg: dict) -> None:
             scheduler.step()
             optimizer.zero_grad()
             total_loss += loss.item()
+            if max_steps is not None and step >= max_steps:
+                break
 
         metrics = evaluate(model, val_loader, device, id2label)
         log.info(
@@ -290,6 +304,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Обучение NER-модели")
     parser.add_argument("--config", default="training/config.yaml", help="Путь к YAML-конфигу.")
     parser.add_argument("--output-dir", default=None, help="Переопределить output_dir.")
+    parser.add_argument("--max-steps", type=int, default=None, help="Ограничить число шагов на эпоху.")
     return parser.parse_args()
 
 
@@ -299,7 +314,7 @@ def main() -> None:
     if args.output_dir:
         cfg["output_dir"] = args.output_dir
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
-    train(cfg)
+    train(cfg, max_steps=args.max_steps)
 
 
 if __name__ == "__main__":

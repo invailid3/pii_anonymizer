@@ -2,7 +2,7 @@
 model_name: cointegrated/rubert-tiny2
 max_length: 256
 batch_size: 32
-learning_rate: 5e-5
+learning_rate: 5.0e-5
 num_epochs: 8
 weight_decay: 0.01
 warmup_ratio: 0.1
