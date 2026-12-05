@@ -1,0 +1,6 @@
+# Дефолтная конфигурация проекта (справочный файл).
+# Значения по умолчанию продублированы в pii/config.py и не зависят от этого файла.
+seed: 42
+logging:
+  level: INFO
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"

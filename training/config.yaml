@@ -1,0 +1,3 @@
+# Параметры обучения модели (заполняется в вехе M4). См. docs/design.md §6.
+model_name: cointegrated/rubert-tiny2
+max_length: 256

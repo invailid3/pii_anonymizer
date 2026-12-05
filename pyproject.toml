@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pii-anonymizer"
+version = "0.1.0"
+description = "Гибридная система поиска и обезличивания персональных данных в русскоязычных текстах"
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["NLP", "NER", "PII", "anonymization", "russian"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+dependencies = [
+    "click>=8.1",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "ruff>=0.4",
+]
+nlp = [
+    "transformers>=4.40",
+    "datasets>=2.18",
+    "torch>=2.2",
+    "seqeval>=1.2",
+    "pymorphy3>=1.2",
+    "Faker>=24.0",
+    "natasha>=1.5",
+    "gliner>=0.2",
+]
+app = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "streamlit>=1.33",
+]
+
+[project.scripts]
+pii-anonymizer = "pii.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pii*", "generator*", "training*", "eval*", "app*"]
+
+[tool.setuptools.package-data]
+pii = ["*.yaml", "*.yml"]
+training = ["*.yaml", "*.yml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
