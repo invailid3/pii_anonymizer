@@ -28,11 +28,12 @@ def test_detect_stub():
     assert "не реализована" in result.output
 
 
-def test_anonymize_stub():
+def test_anonymize_command_mask():
     runner = CliRunner()
-    result = runner.invoke(main, ["anonymize", "--text", "Иванов Иван", "--mode", "tag"])
+    result = runner.invoke(main, ["anonymize", "--text", "Телефон +7 (912) 345-67-89.", "--mode", "mask"])
     assert result.exit_code == 0
-    assert "не реализована" in result.output
+    assert "+7 (912) 345-67-89" not in result.output
+    assert "[ТЕЛЕФОН]" in result.output
 
 
 def test_generate_command(tmp_path):

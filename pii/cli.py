@@ -83,9 +83,43 @@ def detect(text: str | None, file_path: pathlib.Path | None) -> None:
     show_default=True,
     help="Режим замены.",
 )
-def anonymize(text: str | None, file_path: pathlib.Path | None, mode: str) -> None:
+@click.option(
+    "--model",
+    "model_dir",
+    type=click.Path(file_okay=False, path_type=pathlib.Path),
+    default=None,
+    help="Каталог с обученной моделью (опционально, для PER/ADDR/ORG/DATE).",
+)
+@click.option("--journal", is_flag=True, help="Показать журнал найденного (JSON).")
+def anonymize(
+    text: str | None,
+    file_path: pathlib.Path | None,
+    mode: str,
+    model_dir: pathlib.Path | None,
+    journal: bool,
+) -> None:
     """Обезличить персональные данные в тексте или файле."""
-    _not_implemented("anonymize")
+    import json
+
+    from pii.anonymizer import anonymize as _anonymize
+
+    if file_path is not None:
+        content = file_path.read_text(encoding="utf-8")
+    elif text is not None:
+        content = text
+    else:
+        raise click.UsageError("Укажите --text или --file")
+
+    model = None
+    if model_dir is not None:
+        from pii.ner_model import NerModel
+
+        model = NerModel(model_dir)
+
+    result = _anonymize(content, mode=mode, model=model)
+    click.echo(result.text)
+    if journal:
+        click.echo(json.dumps([e.__dict__ for e in result.journal], ensure_ascii=False, indent=2))
 
 
 @main.command()
